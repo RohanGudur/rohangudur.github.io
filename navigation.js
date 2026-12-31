@@ -11,8 +11,6 @@ if (valleyFrame) {
     const demo = valleyFrame.contentDocument?.querySelector("main");
     if (!demo) return;
 
-    // The standalone demo uses viewport-relative margins. Remove them inside the frame.
-    demo.style.marginBlock = "0";
     const updateHeight = () => {
       valleyFrame.height = Math.ceil(demo.getBoundingClientRect().height);
     };
