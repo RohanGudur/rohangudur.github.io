@@ -64,7 +64,7 @@ h1 {
 
 .controls {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: clamp(0.35rem, 1.8vw, 0.75rem);
   margin: 0.65rem 0 0.45rem;
@@ -83,7 +83,6 @@ button {
 
 button:disabled { opacity: 0.55; cursor: wait; }
 #generate { background: var(--link); color: var(--paper); }
-#play { min-inline-size: 3.6rem; }
 :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 
 .volume {
@@ -105,12 +104,27 @@ button:disabled { opacity: 0.55; cursor: wait; }
   accent-color: var(--link);
 }
 
-details { color: var(--muted); font-size: 0.875rem; }
-summary { width: fit-content; cursor: pointer; }
+details {
+  margin-block-start: 0.7rem;
+  border-block-start: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+summary {
+  width: fit-content;
+  padding-block: 0.65rem;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+summary:hover { color: var(--link); }
 details p { margin-block: 0.6rem; }
 details a { color: var(--link); }
 
-#info:not(.error) {
+#audio-status, #info:not(.error) {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
@@ -132,18 +146,18 @@ details a { color: var(--link); }
   </div>
   <div class="controls">
     <button id="generate" type="button" disabled>Generate</button>
-    <button id="play" type="button" disabled>Listen</button>
     <div class="volume">
       <label for="volume">Volume</label>
       <input id="volume" type="range" min="0" max="100" value="25">
     </div>
   </div>
   <p id="info" role="status">Loading the valley font…</p>
+  <p id="audio-status" role="status"></p>
   <details>
   <summary>How this works</summary>
   <p>Each scene is assembled in your browser from 32 tiles. The tile variants were learned offline from the original valley artwork and packed into an OpenType font.</p>
   <p>Generate samples the setting for each part of the landscape and chooses a layout and tile variations. The font draws the 144 × 72 pixel scene and cycles through four frames for water and fire.</p>
-  <p>Listen starts a Web Audio mix in your browser. The audio font contains short field-recording samples, and each landscape changes the balance of the layers.</p>
+  <p>Web Audio mixes the ambient sounds in your browser. The audio font contains short field-recording samples, and each landscape changes the balance of the layers.</p>
   <p><a href="https://github.com/RohanGudur/rohangudur.github.io/blob/main/valley-diffusion/recording-credits.txt">Recording credits on GitHub</a></p>
 </details>
   <span id="proof"></span><span id="example"></span><span id="event"></span>
@@ -180,7 +194,7 @@ async function readAudio(){
  for(let i=0;i<data.length;i+=4096){
   data.set(ink(String.fromCharCode(0xe000+i/4096),Math.min(4096,data.length-i)),i);
   if(!(i%262144)){
-   $('play').textContent=Math.floor(i/data.length*100)+'%';
+   $('audio-status').textContent='Loading ambience ' + Math.floor(i/data.length*100) + '%';
    await new Promise(resolve=>setTimeout(resolve,0))
   }
  }
@@ -337,30 +351,32 @@ $('volume').oninput = event => {
   if (playing) gain.gain.setTargetAtTime(state.volume / 100, ctx.currentTime, 0.08);
 };
 
-$('play').onclick = async () => {
-  if (playing) {
-    playing = false;
-    gain.gain.setTargetAtTime(0, ctx.currentTime, 0.08);
-    setTimeout(() => { if (!playing) ctx.suspend(); }, 450);
-    $('play').textContent = 'Listen';
-    return;
-  }
-  const playButton = $('play');
-  playButton.disabled = true;
+let startingAudio;
+
+function startValleyAudio(allowResume = false) {
+  if (startingAudio || (playing && ctx?.state === 'running')) return;
   try {
-    await listen();
-    playButton.textContent = 'Pause';
+    ctx ??= new AudioContext();
+    // Autoplay can leave the context suspended until a real user gesture.
+    if (ctx.state !== 'running' && !allowResume) return;
+    startingAudio = listen().then(() => {
+      $('audio-status').textContent = 'Ambient audio is playing.';
+    }).catch(error => {
+      if (error.name !== 'NotAllowedError') showPlaybackError(error.message);
+    }).finally(() => { startingAudio = undefined; });
   } catch (error) {
-    playButton.textContent = 'Listen';
     showPlaybackError(error.message);
-  } finally {
-    playButton.disabled = false;
   }
-};
+}
+
+window.startValleyAudio = () => startValleyAudio(true);
+document.addEventListener('click', window.startValleyAudio, true);
+document.addEventListener('keydown', window.startValleyAudio, true);
 
 Promise.all([ready, document.fonts.load('96px Valley', '')]).then(() => {
   generate();
-  $('generate').disabled = $('play').disabled = false;
+  $('generate').disabled = false;
+  startValleyAudio();
 }).catch(error => showPlaybackError(error.message));
 
 </script></html>

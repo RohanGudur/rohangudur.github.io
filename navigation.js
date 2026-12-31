@@ -21,6 +21,13 @@ if (valleyFrame) {
     updateHeight();
   }
 
+  function startValleyAudio() {
+    valleyFrame.contentWindow?.startValleyAudio?.();
+  }
+
+  document.addEventListener("click", startValleyAudio, true);
+  document.addEventListener("keydown", startValleyAudio, true);
+
   valleyFrame.addEventListener("load", fitValleyFrame);
   if (valleyFrame.contentDocument?.readyState === "complete") fitValleyFrame();
 }
