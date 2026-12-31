@@ -111,6 +111,10 @@ a:hover {
   font: 500 0.9375rem/1.5 var(--sans);
 }
 
+.post + .post {
+  margin-block-start: 1.75rem;
+}
+
 .post h2 {
   margin: 0;
   font-size: 1.25rem;
