@@ -22,7 +22,7 @@ if (valleyFrame) {
   }
 
   function startValleyAudio() {
-    valleyFrame.contentWindow?.startValleyAudio?.();
+    valleyFrame.contentWindow?.unlockValleyAudio?.();
   }
 
   document.addEventListener("click", startValleyAudio, true);

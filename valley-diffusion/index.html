@@ -369,9 +369,9 @@ function startValleyAudio(allowResume = false) {
   }
 }
 
-window.startValleyAudio = () => startValleyAudio(true);
-document.addEventListener('click', window.startValleyAudio, true);
-document.addEventListener('keydown', window.startValleyAudio, true);
+window.unlockValleyAudio = () => startValleyAudio(true);
+document.addEventListener('click', window.unlockValleyAudio, true);
+document.addEventListener('keydown', window.unlockValleyAudio, true);
 
 Promise.all([ready, document.fonts.load('96px Valley', '')]).then(() => {
   generate();
