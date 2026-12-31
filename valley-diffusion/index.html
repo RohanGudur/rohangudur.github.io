@@ -64,7 +64,7 @@ h1 {
 
 .controls {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto auto minmax(0, 1fr);
   align-items: center;
   gap: clamp(0.35rem, 1.8vw, 0.75rem);
   margin: 0.65rem 0 0.45rem;
@@ -146,9 +146,10 @@ details a { color: var(--link); }
   </div>
   <div class="controls">
     <button id="generate" type="button" disabled>Generate</button>
+    <button id="mute" type="button">Mute</button>
     <div class="volume">
       <label for="volume">Volume</label>
-      <input id="volume" type="range" min="0" max="100" value="25">
+      <input id="volume" type="range" min="0" max="100" value="100">
     </div>
   </div>
   <p id="info" role="status">Loading the valley font…</p>
@@ -293,7 +294,8 @@ const $ = id => document.getElementById(id);
 const names = ['Rain', 'Shore', 'Fire', 'Wind', 'Crickets', 'Birds', 'Thunder', 'Drops'];
 const options = ['day dusk night', 'sun moon eclipse', 'ridge islands hills', 'lake sea pond', 'pine birch autumn', 'cabin lodge empty', 'embers campfire unlit'].map(row => row.split(' '));
 let ctx, node, gain, meter, playing = false, levels = [];
-const state = { volume: 25 };
+const state = { volume: Number($('volume').value) };
+let previousVolume = state.volume;
 let layout, timer, take = 0;
 const planQueue = [];
 
@@ -346,10 +348,16 @@ function generate() {
 }
 
 $('generate').onclick = generate;
-$('volume').oninput = event => {
-  state.volume = Number(event.target.value);
-  if (playing) gain.gain.setTargetAtTime(state.volume / 100, ctx.currentTime, 0.08);
-};
+function setVolume(volume) {
+  state.volume = volume;
+  if (volume > 0) previousVolume = volume;
+  $('volume').value = volume;
+  $('mute').textContent = volume === 0 ? 'Unmute' : 'Mute';
+  if (playing) gain.gain.setTargetAtTime(volume / 100, ctx.currentTime, 0.08);
+}
+
+$('volume').oninput = event => setVolume(Number(event.target.value));
+$('mute').onclick = () => setVolume(state.volume === 0 ? previousVolume : 0);
 
 let startingAudio;
 
