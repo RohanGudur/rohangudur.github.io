@@ -163,3 +163,19 @@ a:hover {
     gap: 1.5rem;
   }
 }
+
+.featured-project {
+  max-inline-size: 55ch;
+  margin: 2rem auto 0;
+  padding-block-start: 1.25rem;
+  border-block-start: 1px solid var(--rule);
+}
+
+.featured-project h2 {
+  font-size: 1.4rem;
+}
+
+.featured-project p {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+}
