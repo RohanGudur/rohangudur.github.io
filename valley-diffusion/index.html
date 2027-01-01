@@ -149,7 +149,7 @@ details a { color: var(--link); }
     <button id="mute" type="button">Mute</button>
     <div class="volume">
       <label for="volume">Volume</label>
-      <input id="volume" type="range" min="0" max="100" value="100">
+      <input id="volume" type="range" min="0" max="100" value="40">
     </div>
   </div>
   <p id="info" role="status">Loading the valley font…</p>
@@ -286,7 +286,7 @@ async function listen(){
    if(m.ended!==undefined)$('event').textContent=''
   }
  }
- playing=true;gain.gain.setTargetAtTime(+state.volume/100,ctx.currentTime,.25)
+ playing=true;gain.gain.setTargetAtTime(volumeGain(state.volume),ctx.currentTime,.25)
 }
 
 
@@ -295,6 +295,9 @@ const names = ['Rain', 'Shore', 'Fire', 'Wind', 'Crickets', 'Birds', 'Thunder', 
 const options = ['day dusk night', 'sun moon eclipse', 'ridge islands hills', 'lake sea pond', 'pine birch autumn', 'cabin lodge empty', 'embers campfire unlit'].map(row => row.split(' '));
 let ctx, node, gain, meter, playing = false, levels = [];
 const state = { volume: Number($('volume').value) };
+// Boost the mix before the existing dynamics compressor.
+const maxVolumeGain = 3;
+const volumeGain = volume => maxVolumeGain * volume / 100;
 let previousVolume = state.volume;
 let layout, timer, take = 0;
 const planQueue = [];
@@ -353,7 +356,7 @@ function setVolume(volume) {
   if (volume > 0) previousVolume = volume;
   $('volume').value = volume;
   $('mute').textContent = volume === 0 ? 'Unmute' : 'Mute';
-  if (playing) gain.gain.setTargetAtTime(volume / 100, ctx.currentTime, 0.08);
+  if (playing) gain.gain.setTargetAtTime(volumeGain(volume), ctx.currentTime, 0.08);
 }
 
 $('volume').oninput = event => setVolume(Number(event.target.value));
